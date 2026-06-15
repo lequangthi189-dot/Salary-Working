@@ -264,6 +264,23 @@ export default function ReconcileModal({
           })
           const { base64, mediaType } = await readImage(files[i])
           const data = await extractOne(base64, mediaType, { weekStart })
+          // [DIAG] Log thô từng ảnh: tên file + index, hint gửi AI, ngày/số ngày AI
+          // đọc được, và kết quả detectWeekStart. TODO: gỡ sau khi chẩn đoán xong.
+          /* eslint-disable no-console */
+          console.log(
+            `%c[reconcile] ẢNH #${i} "${files[i].name}"`,
+            'color:#0a7;font-weight:bold'
+          )
+          console.log('  hint weekStart gửi AI =', weekStart)
+          console.log(
+            '  days (thứ:date:raw) =',
+            (data?.days || [])
+              .map((d) => `${d.weekday}:${d.date || '∅'}:${d.raw || '∅'}${d.off ? ':OFF' : ''}`)
+              .join('  ')
+          )
+          console.log('  raw data đầy đủ =', JSON.parse(JSON.stringify(data ?? null)))
+          console.log('  detectWeekStart(data) =', detectWeekStart(data))
+          /* eslint-enable no-console */
           // Nhầm loại (ảnh lịch dự kiến) → hỏi xác nhận MỘT lần cho cả lượt.
           if (data?.doc_type === 'schedule' && !scheduleConfirmed) {
             const ok = await askConfirm(t('reconcile.warnSchedule'))
@@ -273,25 +290,39 @@ export default function ReconcileModal({
             }
             scheduleConfirmed = true
           }
-          raw.push({ data, issue: dataIssue(data) })
+          raw.push({ data, issue: dataIssue(data), name: files[i].name })
         }
         // Giai đoạn 2 — gán tuần. TỰ SORT NGÀY: ảnh đọc được ngày → suy tuần từ chính
         // SỐ NGÀY trong ảnh, bất kể vị trí chọn. Ảnh KHÔNG có ngày lẫn số ngày →
         // fallback theo THỨ TỰ CHỌN FILE, đếm RIÊNG trong nhóm ảnh thiếu ngày (bắt
         // đầu từ ô "Tuần đầu") để ảnh có ngày không "chiếm" mất khe tuần của ảnh thiếu.
         let datelessRank = 0
-        const result = raw.map(({ data, issue }) => {
+        const result = raw.map(({ data, issue, name }) => {
           if (issue) {
             const wk = data && detectWeekStart(data)
-            return { weekStart: wk || addDays(weekStart, 7 * datelessRank++), rows: [], error: issue }
+            return { weekStart: wk || addDays(weekStart, 7 * datelessRank++), rows: [], error: issue, name }
           }
           const detected = detectWeekStart(data)
           const realWeek = detected || addDays(weekStart, 7 * datelessRank++)
-          return { weekStart: realWeek, rows: buildWeekRows(data, realWeek) }
+          // [DIAG] Tuần cuối được gán cho từng ảnh. TODO: gỡ sau khi chẩn đoán.
+          /* eslint-disable-next-line no-console */
+          console.log(`[reconcile] GÁN "${name}": detected=${detected} → realWeek=${realWeek}`)
+          return { weekStart: realWeek, rows: buildWeekRows(data, realWeek), name }
         })
         // Sắp xếp các nhóm theo tuần (tăng dần) để hiển thị đúng trình tự thời gian
         // dù người dùng chọn ảnh lộn xộn.
+        // [DIAG] So sánh thứ tự trước/sau sort. TODO: gỡ sau khi chẩn đoán.
+        /* eslint-disable no-console */
+        console.log(
+          '[reconcile] result TRƯỚC sort =',
+          result.map((r) => `${r.name}→${r.weekStart}`)
+        )
         result.sort((a, b) => a.weekStart.localeCompare(b.weekStart))
+        console.log(
+          '[reconcile] result SAU sort  =',
+          result.map((r) => `${r.name}→${r.weekStart}`)
+        )
+        /* eslint-enable no-console */
         setProgress({ pct: 100, label: t('import.stageDone'), indeterminate: false })
         setGroups(result)
         return
