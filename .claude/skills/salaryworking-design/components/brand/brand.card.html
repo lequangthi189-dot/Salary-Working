@@ -1,0 +1,51 @@
+<!-- @dsCard group="Components" viewport="700x220" name="Brand" subtitle="The clipboard-ledger mark: sizes, compact form, and the maroon reconcile tick per theme" -->
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+body{margin:0;padding:18px;background:var(--bg);color:var(--text);font-family:var(--font-sans)}
+.grid{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end}
+.cell{display:flex;flex-direction:column;align-items:center;gap:7px}
+.cap{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin:0}
+.themes{display:flex;gap:10px;margin-top:16px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.sw[data-theme='glass']{background:#252a52}
+.sw[data-theme='neumorph']{background:#e8edf3}
+.sw p{margin:0;font-size:0.62rem;color:var(--muted)}
+.lock{display:flex;align-items:center;gap:9px}
+.lock b{font-size:1.05rem;font-weight:700;letter-spacing:-0.01em}
+a{color:var(--accent)}a:hover{color:var(--text)}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const { BrandMark } = window.SalaryWorkingDesignSystem_f6e8d6;
+function Card(){
+  return (<div>
+    <div className="grid">
+      <span className="cell"><BrandMark width={56} height={56}/><p className="cap">56px</p></span>
+      <span className="cell"><BrandMark width={32} height={32}/><p className="cap">32px</p></span>
+      <span className="cell"><BrandMark width={20} height={20}/><p className="cap">20px</p></span>
+      <span className="cell"><BrandMark compact width={14} height={14}/><p className="cap">14px compact</p></span>
+      <span className="cell"><span className="lock"><BrandMark width={26} height={26}/><b>SalaryWorking</b></span><p className="cap">Lockup</p></span>
+    </div>
+    <div className="themes">
+      {['dark','glass','neumorph'].map(th=>(
+        <span className="sw" data-theme={th} key={th} style={{color:th==='neumorph'?'#2b3345':'#e9ecef'}}>
+          <BrandMark width={34} height={34}/>
+          <p>{th}</p>
+        </span>
+      ))}
+    </div>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Card/>);
+</script>
+</body>
+</html>

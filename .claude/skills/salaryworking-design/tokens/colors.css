@@ -59,4 +59,18 @@
   --progress-fill: rgba(58, 160, 216, 0.22);
   --progress-bar: var(--sw-cyan-500);
   --loader-ball: var(--sw-cyan-500);
+  /* Brand — the reconcile check in the clipboard mark (src/components/BrandMark.jsx).
+     Always maroon, never the blue accent. Re-solved per theme: the original #b03a55
+     only reaches 3.06:1 on the dark ground and 2.66:1 on glass, under the 3:1 floor
+     for a graphic element. */
+  --brand-check: #b03a55;
+
+  /* "Received / paid out" green. Same meaning as --status-received, but styles.css
+     reads var(--ok, …) in seven places (.recv-badge.received, .recv-toggle, .recv-on,
+     .extra-bulk-mark) and nothing ever defined it, so the received green was hardcoded
+     and did not theme. --ok is used BOTH as text and as a solid fill, which pull in
+     opposite directions, so the ink on it is its own token. */
+  --ok: var(--status-received);
+  --text-on-ok: #0e1418;
+  --ok-fill: rgba(22, 163, 74, 0.15);
 }
